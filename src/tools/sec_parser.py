@@ -2,6 +2,9 @@ import zipfile
 import json
 from pathlib import Path
 
+from langchain_core.tools import tool
+
+
 
 # === Paths === #
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -31,7 +34,7 @@ def get_cik_from_ticker(ticker: str) -> str:
 
 
 # === Tool Definitions === #
-
+@tool
 def retrieve_company_facts(ticker: str, fact_name: str = "Assets", last_n: int = 5) -> str:
     """
     Retrieves the last N financial facts from SEC data (companyfacts.zip) for a company in structured JSON.

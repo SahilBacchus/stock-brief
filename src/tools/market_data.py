@@ -2,10 +2,12 @@ import json
 import pandas as pd
 import yfinance as yf
 
+from langchain_core.tools import tool
+
 
 
 # === Tool Definitions === #
-
+@tool
 def fetch_ticker_info(ticker: str, history_period: str = "1wk", history_interval: str = "1d") -> str:
     """
     Fetch current financial/market data for a stock ticker with comprehensive info and price history.

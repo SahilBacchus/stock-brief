@@ -2,10 +2,13 @@ import json
 from datetime import datetime
 import feedparser
 
+from langchain_core.tools import tool
+
+
 
 
 # === Tool Definition === #
-
+@tool
 def fetch_ticker_rss_news(ticker: str, limit: int = 10) -> str:
     """
     Fetches the latest ticker-specific news using public RSS feeds.
