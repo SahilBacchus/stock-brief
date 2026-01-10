@@ -1,16 +1,10 @@
 from typing import TypedDict
-from langchain_ollama import ChatOllama
-from langchain.agents import create_agent
-from langchain_core.tools import tool
-from langchain_core.prompts import ChatPromptTemplate
 from langgraph.graph import StateGraph
-from langchain_core.tracers.stdout import ConsoleCallbackHandler
 
-# custom tools
-from tools.sec_parser import retrieve_company_facts
-from tools.stock_news import fetch_ticker_rss_news
-from tools.market_data import fetch_ticker_info
-
+from agents.market import market_agent
+from agents.sec import sec_agent
+from agents.news import news_agent
+from agents.summarizer import summarizer_agent
 
 # ===================== #
 # State
@@ -21,81 +15,6 @@ class StockState(TypedDict):
     sec_summary: str
     news_summary: str
     briefing: str
-
-# ===================== #
-# Declare LangChain Tools
-# ===================== #
-tools_market = [fetch_ticker_info]
-tools_sec = [retrieve_company_facts]
-tools_news = [fetch_ticker_rss_news]
-
-# ===================== #
-# Shared LLM Factory
-# ===================== #
-console_cb = ConsoleCallbackHandler()
-
-def make_llm():
-    return ChatOllama(
-        model="qwen3:8b",
-        temperature=0.2,
-        callbacks=[console_cb]  # Log tool usage
-    )
-
-# ===================== #
-# Agent Prompts
-# ===================== #
-MARKET_PROMPT = """You are a financial market analyst.
-Summarize recent price action, highlight valuation metrics, and note unusual signals.
-Use MarketData tool as needed.
-"""
-
-SEC_PROMPT = """You are a SEC financial expert.
-Describe trends, assess financial health, and identify warning signs.
-Use SECData tool as needed.
-"""
-
-NEWS_PROMPT = """You are a financial news analyst.
-Identify major themes, sentiment, and key risks or catalysts.
-Use NewsRSS tool as needed.
-"""
-
-SUM_PROMPT = """You are a senior equity research analyst.
-Create a clear stock briefing with sections:
-1. Business Snapshot
-2. Market Performance
-3. Financial Health
-4. News & Catalysts
-5. Overall Outlook
-Use the results of the previous analyses.
-"""
-
-# ===================== #
-# Build Agents
-# ===================== #
-market_agent = create_agent(
-    model=make_llm(),
-    tools=tools_market,
-    system_prompt=MARKET_PROMPT,
-)
-
-sec_agent = create_agent(
-    model=make_llm(),
-    tools=tools_sec,
-    system_prompt=SEC_PROMPT,
-)
-
-news_agent = create_agent(
-    model=make_llm(),
-    tools=tools_news,
-    system_prompt=NEWS_PROMPT,
-)
-
-summarizer_agent = create_agent(
-    model=make_llm(),
-    tools=[],  
-    system_prompt=SUM_PROMPT,
-)
-
 
 
 # ===================== #
